@@ -14,6 +14,8 @@ import com.mendix.systemwideinterfaces.core.UserAction;
 import com.mendix.core.Core;
 import com.mendix.systemwideinterfaces.core.IMendixObject;
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.*;
 
 public class JA_SeedProductCatalog extends UserAction<java.lang.Void>
@@ -27,7 +29,8 @@ public class JA_SeedProductCatalog extends UserAction<java.lang.Void>
 	public java.lang.Void executeAction() throws Exception
 	{
 		// BEGIN USER CODE
-		seedCatalog();
+        seedCatalog();
+        return null;
 		// END USER CODE
 	}
 
@@ -42,320 +45,208 @@ public class JA_SeedProductCatalog extends UserAction<java.lang.Void>
 	}
 
 	// BEGIN EXTRA CODE
-	private record CategorySeed(
-    String name,
-    String description,
-    String iconUrl,
-    Integer sortOrder
-){}
-
-private record ProductSeed(
-    String code,
-    String name,
-    String description,
-    BigDecimal price,
-    String category
-){}
-
-private void seedCatalog() throws Exception
-{
-    IContext ctx = getContext();
-
-    long count =
-        Core.retrieveXPathQuery(
-            ctx,
-            "//ProductCatalogModule.Product"
-        ).size();
-
-    if (count > 0)
-    {
-        Core.getLogger("Seed")
-            .info("Products already exist. Skipping seed.");
-
-        return;
+    private record CategorySeed(String name, String description, String iconUrl, Integer sortOrder) {
     }
 
-    Map<String, IMendixObject> categories =
-        createCategories(ctx);
-
-    createProducts(ctx, categories);
-
-    Core.getLogger("Seed")
-        .info("Catalog seeded successfully.");
-}
-
-
-private Map<String, IMendixObject>
-createCategories(IContext ctx) throws Exception
-{
-    List<CategorySeed> seeds = List.of(
-
-        new CategorySeed(
-            "Electronics",
-            "Electronic devices and gadgets",
-            "",
-            1
-        ),
-
-        new CategorySeed(
-            "Clothing",
-            "Fashion and apparel",
-            "",
-            2
-        ),
-
-        new CategorySeed(
-            "Footwear",
-            "Shoes and sneakers",
-            "",
-            3
-        ),
-
-        new CategorySeed(
-            "Accessories",
-            "Bags and accessories",
-            "",
-            4
-        ),
-
-        new CategorySeed(
-            "Sports",
-            "Sports equipment",
-            "",
-            5
-        )
-    );
-
-    Map<String, IMendixObject> result =
-        new HashMap<>();
-
-    for (CategorySeed seed : seeds)
-    {
-        IMendixObject category =
-            Core.instantiate(
-                ctx,
-                "ProductCatalogModule.Category"
-            );
-
-        category.setValue(
-            ctx,
-            "Name",
-            seed.name()
-        );
-
-        category.setValue(
-            ctx,
-            "Description",
-            seed.description()
-        );
-
-        category.setValue(
-            ctx,
-            "IconUrl",
-            seed.iconUrl()
-        );
-
-        category.setValue(
-            ctx,
-            "SortOrder",
-            seed.sortOrder()
-        );
-
-        category.setValue(
-            ctx,
-            "IsActive",
-            true
-        );
-
-        Core.commit(ctx, category);
-
-        result.put(
-            seed.name(),
-            category
-        );
+    private record ProductSeed(String code, String name, String description, BigDecimal price, String category) {
     }
 
-    return result;
-}
-
-
-private void createProducts(
-    IContext ctx,
-    Map<String, IMendixObject> categories
-) throws Exception
-{
-    List<ProductSeed> products = List.of(
-
-        new ProductSeed(
-            "IPH15",
-            "iPhone 15",
-            "Apple iPhone 15 series, A16 chip",
-            new BigDecimal("999.00"),
-            "Electronics"
-        ),
-
-        new ProductSeed(
-            "SGS24",
-            "Samsung Galaxy S24",
-            "Samsung flagship, Snapdragon 8 Gen 3",
-            new BigDecimal("899.00"),
-            "Electronics"
-        ),
-
-        new ProductSeed(
-            "MBA-M3",
-            "MacBook Air M3",
-            "Apple MacBook Air with M3 chip, 13 inch",
-            new BigDecimal("1299.00"),
-            "Electronics"
-        ),
-
-        new ProductSeed(
-            "SONY-XM5",
-            "Sony WH-1000XM5",
-            "Sony noise-cancelling wireless headphones",
-            new BigDecimal("349.00"),
-            "Electronics"
-        ),
-
-        new ProductSeed(
-            "UQ-FLN",
-            "Uniqlo Flannel Shirt",
-            "Premium flannel shirt, slim fit",
-            new BigDecimal("49.90"),
-            "Clothing"
-        ),
-
-        new ProductSeed(
-            "LV-501",
-            "Levi's 501 Jeans",
-            "Classic straight-leg denim jeans",
-            new BigDecimal("79.90"),
-            "Clothing"
-        ),
-
-        new ProductSeed(
-            "RL-TEE",
-            "Polo Ralph Lauren Tee",
-            "Classic fit cotton polo shirt",
-            new BigDecimal("89.00"),
-            "Clothing"
-        ),
-
-        new ProductSeed(
-            "NAM90",
-            "Nike Air Max 90",
-            "Classic running and lifestyle sneakers",
-            new BigDecimal("150.00"),
-            "Footwear"
-        ),
-
-        new ProductSeed(
-            "ADSS",
-            "Adidas Stan Smith",
-            "Iconic leather tennis shoes",
-            new BigDecimal("120.00"),
-            "Footwear"
-        ),
-
-        new ProductSeed(
-            "CVS-C70",
-            "Converse Chuck 70",
-            "High-top canvas sneakers",
-            new BigDecimal("110.00"),
-            "Footwear"
-        ),
-
-        new ProductSeed(
-            "FSL-G6",
-            "Fossil Gen 6 Watch",
-            "Smartwatch with health tracking",
-            new BigDecimal("249.00"),
-            "Accessories"
-        ),
-
-        new ProductSeed(
-            "SAS-BP",
-            "Samsonite Backpack",
-            "Business backpack 20L, TSA-friendly",
-            new BigDecimal("129.00"),
-            "Accessories"
-        ),
-
-        new ProductSeed(
-            "YNX-AX",
-            "Yonex Badminton Racket",
-            "Astrox series, intermediate level",
-            new BigDecimal("189.00"),
-            "Sports"
-        ),
-
-        new ProductSeed(
-            "DCK-YM",
-            "Decathlon Yoga Mat",
-            "Non-slip yoga mat 6mm thickness",
-            new BigDecimal("29.90"),
-            "Sports"
-        )
-    );
-
-    for (ProductSeed seed : products)
-    {
-        IMendixObject product =
-            Core.instantiate(
-                ctx,
-                "ProductCatalogModule.Product"
-            );
-
-        product.setValue(
-            ctx,
-            "Code",
-            seed.code()
-        );
-
-        product.setValue(
-            ctx,
-            "Name",
-            seed.name()
-        );
-
-        product.setValue(
-            ctx,
-            "Description",
-            seed.description()
-        );
-
-        product.setValue(
-            ctx,
-            "BasePrice",
-            seed.price()
-        );
-
-        product.setValue(
-            ctx,
-            "CreatedDateAt",
-            new Date()
-        );
-
-        product.setValue(
-            ctx,
-            "IsActive",
-            true
-        );
-
-        product.setValue(
-            ctx,
-            "ProductCatalogModule.Product_Category",
-            categories.get(
-                seed.category()
-            ).getId()
-        );
-
-        Core.commit(
-            ctx,
-            product
-        );
+    private record VariantSeed(String productCode, String sku, String color, String size, BigDecimal price,
+                               Integer stockQty, Integer soldQty, String note, LocalDate startDate, LocalDate endDate) {
     }
-}
+
+    private void seedCatalog() throws Exception {
+        IContext ctx = getContext();
+
+        long count = Core.retrieveXPathQuery(ctx, "//ProductCatalogModule.Product").size();
+
+        if (count > 0) {
+            Core.getLogger("Seed").info("Products already exist. Skipping seed.");
+
+            return;
+        }
+
+        Map<String, IMendixObject> categories = createCategories(ctx);
+
+        Map<String, IMendixObject> products = createProducts(ctx, categories);
+
+        createVariants(ctx, products);
+
+        Core.getLogger("Seed").info("Catalog seeded successfully.");
+    }
+
+
+    private Map<String, IMendixObject> createCategories(IContext ctx) throws Exception {
+        List<CategorySeed> seeds = List.of(
+
+                new CategorySeed("Electronics", "Electronic devices and gadgets", "", 1),
+
+                new CategorySeed("Clothing", "Fashion and apparel", "", 2),
+
+                new CategorySeed("Footwear", "Shoes and sneakers", "", 3),
+
+                new CategorySeed("Accessories", "Bags and accessories", "", 4),
+
+                new CategorySeed("Sports", "Sports equipment", "", 5));
+
+        Map<String, IMendixObject> result = new HashMap<>();
+
+        for (CategorySeed seed : seeds) {
+            IMendixObject category = Core.instantiate(ctx, "ProductCatalogModule.Category");
+
+            category.setValue(ctx, "Name", seed.name());
+
+            category.setValue(ctx, "Description", seed.description());
+
+            category.setValue(ctx, "IconUrl", seed.iconUrl());
+
+            category.setValue(ctx, "SortOrder", seed.sortOrder());
+
+            category.setValue(ctx, "IsActive", true);
+
+            Core.commit(ctx, category);
+
+            result.put(seed.name(), category);
+        }
+
+        return result;
+    }
+
+
+    private Map<String, IMendixObject> createProducts(IContext ctx, Map<String, IMendixObject> categories) throws Exception {
+        List<ProductSeed> products = List.of(
+
+                new ProductSeed("IPH15", "iPhone 15", "Apple iPhone 15 series, A16 chip", new BigDecimal("999.00"), "Electronics"),
+
+                new ProductSeed("SGS24", "Samsung Galaxy S24", "Samsung flagship, Snapdragon 8 Gen 3", new BigDecimal("899.00"), "Electronics"),
+
+                new ProductSeed("MBA-M3", "MacBook Air M3", "Apple MacBook Air with M3 chip, 13 inch", new BigDecimal("1299.00"), "Electronics"),
+
+                new ProductSeed("SONY-XM5", "Sony WH-1000XM5", "Sony noise-cancelling wireless headphones", new BigDecimal("349.00"), "Electronics"),
+
+                new ProductSeed("UQ-FLN", "Uniqlo Flannel Shirt", "Premium flannel shirt, slim fit", new BigDecimal("49.90"), "Clothing"),
+
+                new ProductSeed("LV-501", "Levi's 501 Jeans", "Classic straight-leg denim jeans", new BigDecimal("79.90"), "Clothing"),
+
+                new ProductSeed("RL-TEE", "Polo Ralph Lauren Tee", "Classic fit cotton polo shirt", new BigDecimal("89.00"), "Clothing"),
+
+                new ProductSeed("NAM90", "Nike Air Max 90", "Classic running and lifestyle sneakers", new BigDecimal("150.00"), "Footwear"),
+
+                new ProductSeed("ADSS", "Adidas Stan Smith", "Iconic leather tennis shoes", new BigDecimal("120.00"), "Footwear"),
+
+                new ProductSeed("CVS-C70", "Converse Chuck 70", "High-top canvas sneakers", new BigDecimal("110.00"), "Footwear"),
+
+                new ProductSeed("FSL-G6", "Fossil Gen 6 Watch", "Smartwatch with health tracking", new BigDecimal("249.00"), "Accessories"),
+
+                new ProductSeed("SAS-BP", "Samsonite Backpack", "Business backpack 20L, TSA-friendly", new BigDecimal("129.00"), "Accessories"),
+
+                new ProductSeed("YNX-AX", "Yonex Badminton Racket", "Astrox series, intermediate level", new BigDecimal("189.00"), "Sports"),
+
+                new ProductSeed("DCK-YM", "Decathlon Yoga Mat", "Non-slip yoga mat 6mm thickness", new BigDecimal("29.90"), "Sports"));
+
+
+        Map<String, IMendixObject> result = new HashMap<>();
+
+        for (ProductSeed seed : products) {
+            IMendixObject product = Core.instantiate(ctx, "ProductCatalogModule.Product");
+
+            product.setValue(ctx, "Code", seed.code());
+
+            product.setValue(ctx, "Name", seed.name());
+
+            product.setValue(ctx, "Description", seed.description());
+
+            product.setValue(ctx, "BasePrice", seed.price());
+
+            product.setValue(ctx, "CreatedDateAt", new Date());
+
+            product.setValue(ctx, "IsActive", true);
+
+            product.setValue(ctx, "ProductCatalogModule.Product_Category", categories.get(seed.category()).getId());
+
+            Core.commit(ctx, product);
+
+            result.put(seed.code(), product);
+        }
+
+        return result;
+    }
+
+    private void createVariants(IContext ctx, Map<String, IMendixObject> products) throws Exception {
+
+        List<VariantSeed> variants = List.of(
+
+                // iPhone 15
+
+                new VariantSeed("IPH15", "IPH15-BLK-128", "Black", "128GB", new BigDecimal("999"), 50, 5, "", LocalDate.parse("2026-01-01"), LocalDate.parse("2026-03-30")),
+
+                new VariantSeed("IPH15", "IPH15-BLU-256", "Blue", "256GB", new BigDecimal("1099"), 40, 2, "", LocalDate.parse("2026-02-01"), LocalDate.parse("2026-04-30")),
+
+                // Samsung
+
+                new VariantSeed("SGS24", "SGS24-GRY-256", "Gray", "256GB", new BigDecimal("899"), 60, 10, "", LocalDate.parse("2026-02-01"), LocalDate.parse("2026-04-30")),
+
+                new VariantSeed("SGS24", "SGS24-BLK-512", "Black", "512GB", new BigDecimal("999"), 35, 6, "", LocalDate.parse("2026-03-01"), LocalDate.parse("2026-06-30")),
+
+                // MacBook
+
+                new VariantSeed("MBA-M3", "MBA13-8-256", "Silver", "13-inch", new BigDecimal("1299"), 20, 1, "", LocalDate.parse("2026-01-01"), LocalDate.parse("2026-03-30")),
+
+                new VariantSeed("MBA-M3", "MBA13-16-512", "Space Gray", "13-inch", new BigDecimal("1599"), 15, 0, "", LocalDate.parse("2025-02-01"), LocalDate.parse("2025-05-30")),
+
+                // Sony
+
+                new VariantSeed("SONY-XM5", "SONYXM5-BLK", "Black", "Standard", new BigDecimal("349"), 45, 8, "", LocalDate.parse("2026-01-15"), LocalDate.parse("2026-04-30")),
+
+                // Uniqlo
+
+                new VariantSeed("UQ-FLN", "UQFLN-BLU-M", "Blue", "M", new BigDecimal("49.90"), 30, 5, "", LocalDate.parse("2025-07-01"), LocalDate.parse("2025-09-30")),
+
+                new VariantSeed("UQ-FLN", "UQFLN-BLU-L", "Blue", "L", new BigDecimal("49.90"), 25, 3, "", LocalDate.parse("2025-07-01"), LocalDate.parse("2025-10-30")),
+
+                // Nike
+
+                new VariantSeed("NAM90", "NAM90-WHT-42", "White", "42", new BigDecimal("150"), 20, 4, "", LocalDate.parse("2026-10-01"), LocalDate.parse("2027-01-30")),
+
+                new VariantSeed("NAM90", "NAM90-WHT-43", "White", "43", new BigDecimal("150"), 18, 2, "", LocalDate.parse("2026-10-01"), LocalDate.parse("2027-05-30")));
+
+
+        for (VariantSeed seed : variants) {
+            IMendixObject product = products.get(seed.productCode());
+
+            if (product == null) {
+                continue;
+            }
+
+            IMendixObject variant = Core.instantiate(ctx, "ProductCatalogModule.ProductVariant");
+
+            variant.setValue(ctx, "SKU", seed.sku());
+
+            variant.setValue(ctx, "Color", seed.color());
+
+            variant.setValue(ctx, "Size", seed.size());
+
+            variant.setValue(ctx, "Price", seed.price());
+
+            variant.setValue(ctx, "StockQty", seed.stockQty());
+
+            variant.setValue(ctx, "SoldQty", seed.soldQty());
+
+            variant.setValue(ctx, "Note", seed.note());
+
+            variant.setValue(ctx, "IsActive", true);
+
+            variant.setValue(ctx, "ProductCatalogModule.ProductVariant_Product", product.getId());
+
+            variant.setValue(ctx, "StartDate", Date.from(seed.startDate().atStartOfDay(ZoneId.systemDefault()).toInstant()));
+
+            variant.setValue(ctx, "EndDate", Date.from(seed.endDate().atStartOfDay(ZoneId.systemDefault()).toInstant()));
+
+            Core.commit(ctx, variant);
+        }
+
+
+    }
+
 	// END EXTRA CODE
 }
